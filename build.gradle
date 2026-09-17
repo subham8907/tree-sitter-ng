@@ -107,11 +107,7 @@ subprojects {
         tasks.register('downloadSource', DownloadSourceTask)
 
         tasks.register('buildNative', BuildNativeTask) {
-            zigExe = rootProject.downloadZig.zigExe
-            dependsOn downloadSource, rootProject.downloadZig
-            if (((String) rootProject.properties.get("treeSitterTargets")).contains("android")) {
-                dependsOn rootProject.downloadAndroidNdk
-            }
+            dependsOn downloadSource, rootProject.downloadAndroidNdk
         }
 
         // buildNative writes native libs directly into src/main/resources/lib, which
@@ -142,13 +138,6 @@ nexusStaging {
         username = ossrhUsername
         password = ossrhPassword
     }
-}
-
-tasks.register('downloadMiniSign', DownloadMiniSignTask)
-
-tasks.register('downloadZig', DownloadZigTask){
-    miniSignExe = downloadMiniSign.miniSignExe
-    dependsOn downloadMiniSign
 }
 
 tasks.register('downloadAndroidNdk', DownloadAndroidNdkTask)

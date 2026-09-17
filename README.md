@@ -54,16 +54,11 @@ class Main {
 
 # Features
 - 100% [Tree Sitter API](https://github.com/tree-sitter/tree-sitter/blob/master/lib/include/tree_sitter/api.h) coverage.
-- Easy to bootstrap cross compiling environments powered by [Zig](https://ziglang.org/).
+- Native builds compiled with the Android NDK.
 - Built-in official parsers.
 - Load parsers as [shared object](https://tree-sitter.github.io/tree-sitter/cli/build.html) from disk.
 
 # Supported CPUs and OSes
-- x86_64-windows
-- x86_64-macos
-- aarch64-macos
-- x86_64-linux
-- aarch64-linux
 - aarch64-linux-android
 
 # Android native builds
@@ -81,7 +76,7 @@ To add a new language parser to this project, we provide a code generation task 
    This will create a new directory `tree-sitter-kotlin` with the correct `build.gradle`, `gradle.properties`, JNI bindings, and Java class extending `TSLanguage`. Finally, an entry of `include 'tree-sitter-kotlin'` will be inserted into `settings.gradle`.
 
 2. **Build native modules and test:**
-   Our build system automatically uses Zig to cross-compile the native shared libraries for the new parser. You can trigger the download, native compilation, and tests:
+   Our build system automatically uses the Android NDK compiler to build the native shared library for the new parser. You can trigger the download, native compilation, and tests:
    ```bash
    ./gradlew :tree-sitter-kotlin:buildNative
    ./gradlew :tree-sitter-kotlin:test

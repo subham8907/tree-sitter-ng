@@ -66,13 +66,12 @@ This is a Java binding for [Tree Sitter](https://github.com/tree-sitter/tree-sit
 - Each `TSLanguage` subclass registers a cleanup action
 
 ### Native Library Build
-- Uses **Zig** for cross-compilation to multiple platforms
+- Uses the **Android NDK** compiler to build native shared libraries
 - Native sources downloaded during build (`downloadSource` task)
 - Built as part of `buildNative` task
 
 ### Supported Platforms
-- x86_64 Windows/macOS/Linux
-- aarch64 macOS/Linux
+- aarch64-linux-android
 
 ### Language parser versioning
 - Only contains official tree sitter parser.

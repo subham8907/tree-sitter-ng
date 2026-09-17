@@ -7,7 +7,6 @@ import org.gradle.api.file.FileCollection
 import org.gradle.api.file.RegularFile
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputDirectory
-import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.OutputFiles
@@ -34,9 +33,6 @@ class BuildNativeTask extends DefaultTask{
 
     @InputFiles
     List<Directory> additionalIncludeDirs = []
-
-    @InputFile
-    RegularFile zigExe
 
     @Input
     List<String> getTargets(){
@@ -191,7 +187,7 @@ class BuildNativeTask extends DefaultTask{
 
     List<Object> compilerArgsForTarget(String target) {
         if (!target.contains("android")) {
-            return [zigExe, "c++", "-target", target]
+            throw new GradleException("Only Android targets are supported: $target")
         }
 
         def ndkDir = findAndroidNdkDir()
