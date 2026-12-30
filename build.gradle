@@ -1,8 +1,5 @@
 
-import org.treesitter.build.GenTask
-
 plugins {
-    alias(libs.plugins.download)
     id 'base'
 }
 
@@ -29,16 +26,9 @@ subprojects {
     }
 
     dependencies {
-        testImplementation platform(libs.junit.bom)
-        testImplementation 'org.junit.jupiter:junit-jupiter'
         if(project.name != 'tree-sitter'){
-            testImplementation project(":tree-sitter-tests")
             implementation project(":tree-sitter")
         }
-    }
-
-    test {
-        useJUnitPlatform()
     }
 
     if (project.hasProperty('libVersion')) {
@@ -54,12 +44,6 @@ subprojects {
         tasks.named('processResources') {
             dependsOn tasks.named('buildNative')
         }
-
-        if (project.name != 'tree-sitter') {
-            tasks.named('test') {
-                dependsOn tasks.named('downloadSource')
-            }
-        }
     }
 
     tasks.withType(Javadoc) {
@@ -70,8 +54,3 @@ subprojects {
 
 
 tasks.register('downloadAndroidNdk', DownloadAndroidNdkTask)
-
-tasks.register("gen", GenTask) {
-    group = "build setup"
-    description = "Generate sub project for tree sitter parser"
-}

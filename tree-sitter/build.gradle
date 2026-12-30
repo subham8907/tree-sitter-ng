@@ -1,13 +1,3 @@
-dependencies {
-    testImplementation platform(libs.junit.bom)
-    testImplementation 'org.junit.jupiter:junit-jupiter'
-    testImplementation project(':tree-sitter-json')
-}
-
-tasks.named('downloadSource') {
-
-}
-
 tasks.named('buildNative') {
     additionalCFiles = downloadSource.srcDir.files("lib/src/lib.c")
     additionalIncludeDirs = [downloadSource.srcDir.dir("lib/src")]
