@@ -65,7 +65,6 @@ elisp	tree_sitter_elisp	src	https://static.crates.io/crates/tree-sitter-elisp/tr
 scheme	tree_sitter_scheme	src	https://static.crates.io/crates/tree-sitter-scheme/tree-sitter-scheme-0.25.0.crate	439ddaefe4c2fc449a98fb57f638ed60aa3dad378b6bc85e9c261c69584bfd37
 racket	tree_sitter_racket	src	https://static.crates.io/crates/tree-sitter-racket/tree-sitter-racket-0.25.0.crate	066bd54f4513d35a21b44f733da74bb065bb6734e565db96b516a79dd7c29e5f
 gitattributes	tree_sitter_gitattributes	src	https://static.crates.io/crates/tree-sitter-gitattributes/tree-sitter-gitattributes-0.1.6.crate	e867f13ab8d6892cd05fb904b119e79f96f1d323908f34d8ee31e8d844164cd0
-gitcommit	tree_sitter_gitcommit	src	https://static.crates.io/crates/tree-sitter-gitcommit/tree-sitter-gitcommit-0.5.0.crate	38b051221607cfde94e2d0132ad99ef50a9f78a990c068380717ea0a4ce61899
 nginx	tree_sitter_nginx	src	https://static.crates.io/crates/tree-sitter-nginx/tree-sitter-nginx-1.0.1.crate	ad358057b6fa3bd3acaab22ab1c866d4746a2417d9f70b7e91cc7cc8732a5716
 po	tree_sitter_po	src	https://static.crates.io/crates/tree-sitter-po/tree-sitter-po-0.0.1.crate	f7862b3642ee67c22cb9f394c0e9da39df66e47b8ecbf175b9b3839c11a74977
 smali	tree_sitter_smali	src	https://static.crates.io/crates/tree-sitter-smali/tree-sitter-smali-1.0.0.crate	71a371a7afac817b8afcaf0944476e7b3cf9f83b9a4798553451baf9af435e2a

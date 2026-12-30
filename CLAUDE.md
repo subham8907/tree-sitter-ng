@@ -21,7 +21,7 @@ This is a Java binding for [Tree Sitter](https://github.com/tree-sitter/tree-sit
 ### Multi-Project Structure
 - **`tree-sitter`** - Core library containing JNI bindings to the native Tree Sitter library
 - **`tree-sitter-{lang}`** - Individual language parser bindings (json, c, cpp, rust, javascript, typescript, etc.)
-- **`tree-sitter-languages`** - 120 more languages, listed in `grammars.tsv` and built by `BuildGrammarsTask`
+- **`tree-sitter-languages`** - 119 more languages, listed in `grammars.tsv` and built by `BuildGrammarsTask`
 
 ### Core Components
 
