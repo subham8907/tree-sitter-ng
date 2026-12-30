@@ -135,4 +135,20 @@ public abstract class NativeUtils {
         System.load(path.toAbsolutePath().toString());
         loadedLibs.add(libName);
     }
+
+    /**
+     * Load native lib by name convention, for looking up its functions with <code>dlopen</code>.
+     *
+     * @param libName Canonical name of the library. e.g. 'lib/foo', 'bar'
+     * @return What <code>dlopen</code> finds the library by: its file name on Android, else its path.
+     */
+    public synchronized static String loadedLibPath(String libName) {
+        String vmName = System.getProperty("java.vm.name", "").toLowerCase();
+        String runtimeName = System.getProperty("java.runtime.name", "").toLowerCase();
+        if (vmName.contains("dalvik") || runtimeName.contains("android")) {
+            loadLib(libName);
+            return System.mapLibraryName(libName.substring(libName.lastIndexOf('/') + 1));
+        }
+        return libFile(libName).toAbsolutePath().toString();
+    }
 }

@@ -1,0 +1,8 @@
+The parsers are downloaded during the build and keep the licenses of their authors.
+
+These parts of other projects are in this repository, with their licenses:
+
+- tree-sitter-languages/vendored: grammars without a package to download, for
+  .gitignore files, Tcl and Nushell.
+- tree-sitter-languages/fixed/pug: the scanner of tree-sitter-pug, Copyright 2021
+  Florian Proksch, distributed under the MIT License, with two bugs fixed.

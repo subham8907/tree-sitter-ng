@@ -117,4 +117,34 @@ abstract class Utils {
             throw new GradleException("Unsupported archive format: ${archive.name}")
         }
     }
+
+    /** Newer phones only load libraries that are aligned to pages of 16 KB. */
+    static final List<String> ANDROID_FLAGS = ["-g0", "-w", "-fPIC", "-shared", "-Wl,-s", "-Wl,-z,max-page-size=16384"]
+
+    static File androidCompiler(Project project, String target = "aarch64-linux-android") {
+        if (!target.contains("android")) {
+            throw new GradleException("Only Android targets are supported: $target")
+        }
+        def osName = System.getProperty("os.name").toLowerCase(Locale.ROOT)
+        def windows = osName.contains("win")
+        def hostTag = windows ? "windows-x86_64" : osName.contains("mac") ? "darwin-x86_64" : "linux-x86_64"
+        def apiLevel = project.findProperty("androidApiLevel") ?: "21"
+        def compiler = new File(
+                androidNdkDir(project),
+                "toolchains/llvm/prebuilt/${hostTag}/bin/aarch64-linux-android${apiLevel}-clang${windows ? ".cmd" : ""}"
+        )
+        if (!compiler.exists()) {
+            throw new GradleException("Android compiler not found: ${compiler}. Set ANDROID_NDK_HOME or ANDROID_NDK_ROOT.")
+        }
+        return compiler
+    }
+
+    private static File androidNdkDir(Project project) {
+        def task = project.rootProject.tasks.named("downloadAndroidNdk").get()
+        def ndk = task.findInstalledAndroidNdkDir() ?: task.androidNdkHome.asFile
+        if (!ndk.exists()) {
+            throw new GradleException("Android NDK not found. Set ANDROID_NDK_HOME, ANDROID_NDK_ROOT, ANDROID_HOME, or ANDROID_SDK_ROOT, or run the downloadAndroidNdk task.")
+        }
+        return ndk
+    }
 }

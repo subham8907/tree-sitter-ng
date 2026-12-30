@@ -1,0 +1,9 @@
+tasks.register("buildNative", BuildGrammarsTask) {
+    dependsOn rootProject.downloadAndroidNdk
+    list = file("src/main/resources/org/treesitter/grammars.tsv")
+    vendored = file("vendored")
+    fixed = file("fixed")
+    output = file("$buildDir/native/arm64-v8a")
+    work = file("$buildDir/grammars")
+    downloads = new File(gradle.gradleUserHomeDir, "caches/tree-sitter-grammars")
+}

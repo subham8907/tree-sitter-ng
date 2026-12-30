@@ -1,0 +1,11 @@
+tasks.named('downloadSource') {
+    url = "https://github.com/tree-sitter-grammars/tree-sitter-markdown/archive/refs/tags/v${libVersion}.zip"
+}
+// One grammar for the blocks, and one for the text inside them. Both come with the same headers.
+tasks.named("buildNative") {
+    additionalCFiles = srcDir.asFileTree.matching {
+        include("tree-sitter-markdown/src/*.c")
+        include("tree-sitter-markdown-inline/src/*.c")
+    }
+    additionalIncludeDirs = [srcDir.dir("tree-sitter-markdown/src")]
+}

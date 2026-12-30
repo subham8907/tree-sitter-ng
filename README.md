@@ -1,13 +1,22 @@
 # Tree Sitter NG
 Next generation Tree Sitter Java binding.
 
-This fork has only what [Cedar Editor](https://github.com/subham8907/Cedar-Editor) needs: the Java binding and 23 parsers, for 64-bit ARM Android.
+This fork has only what [Cedar Editor](https://github.com/subham8907/Cedar-Editor) needs: the Java binding and the parsers of 145 languages, for 64-bit ARM Android.
 
 # Building
 ```bash
 ./gradlew buildNative
 ```
-The libraries go to `src/main/resources/lib` of each module and are not checked in.
+The libraries go to `src/main/resources/lib` of each module, and those of `tree-sitter-languages` to its
+`build/native`. They are not checked in.
+
+# Many languages in one module
+`tree-sitter-languages` builds the 120 grammars that its `grammars.tsv` lists, a library for each. It downloads
+their sources and checks them against the checksums in the list. To add a language, add a line there.
+
+```java
+TSLanguage yaml = TreeSitterGrammars.load("yaml");
+```
 
 # Example
 ```java
@@ -39,7 +48,7 @@ class Main {
 # Android native builds
 Android native builds use the Android NDK compiler. If `ANDROID_NDK_HOME`, `ANDROID_NDK_ROOT`, `ANDROID_HOME`, or `ANDROID_SDK_ROOT` points to an installed NDK, the build uses it. Otherwise, Gradle downloads the NDK version configured by `androidNdkVersion` in `gradle.properties` into the root `build/android-ndk` directory.
 
-# Built-in official parsers
+# Parsers with a module of their own
 
 - `tree-sitter-agda`
 - `tree-sitter-bash`
@@ -55,6 +64,8 @@ Android native builds use the Android NDK compiler. If `ANDROID_NDK_HOME`, `ANDR
 - `tree-sitter-javascript`
 - `tree-sitter-json`
 - `tree-sitter-julia`
+- `tree-sitter-kotlin`
+- `tree-sitter-markdown`
 - `tree-sitter-php`
 - `tree-sitter-python`
 - `tree-sitter-regex`

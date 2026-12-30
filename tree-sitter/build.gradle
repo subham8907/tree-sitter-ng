@@ -1,4 +1,5 @@
 tasks.named('buildNative') {
+    optimization = "-O2"
     additionalCFiles = downloadSource.srcDir.files("lib/src/lib.c")
     additionalIncludeDirs = [downloadSource.srcDir.dir("lib/src")]
 }
