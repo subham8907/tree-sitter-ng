@@ -1,4 +1,4 @@
-// From tree-sitter-pug 1.0.12, changed by the Cedar Editor Contributors in 2026: serialize_stack and
+// From tree-sitter-pug 1.0.12, changed by Subham Mahesh in 2026: serialize_stack and
 // deserialize_stack now count the items of each stack. They used to read past the end of the buffer.
 // handle_attr no longer finds an attribute without any text, which it repeated without end.
 #include "tree_sitter/parser.h"

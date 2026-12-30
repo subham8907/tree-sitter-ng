@@ -1,7 +1,7 @@
 # Tree Sitter NG
 Next generation Tree Sitter Java binding.
 
-This fork has only what [Cedar Editor](https://github.com/subham8907/Cedar-Editor) needs: the Java binding and the parsers of 145 languages, for 64-bit ARM Android.
+This fork has only what [Tarukode](https://github.com/subham8907/Cedar-Editor) needs: the Java binding and the parsers of 145 languages, for 64-bit ARM Android.
 
 # Building
 ```bash
