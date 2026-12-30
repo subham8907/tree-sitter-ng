@@ -99,7 +99,6 @@ To add a new language parser to this project, we provide a code generation task 
 | `tree-sitter-javascript`        | ![Maven Central](https://img.shields.io/maven-central/v/io.github.bonede/tree-sitter-javascript)        |
 | `tree-sitter-json`              | ![Maven Central](https://img.shields.io/maven-central/v/io.github.bonede/tree-sitter-json)              |
 | `tree-sitter-julia`             | ![Maven Central](https://img.shields.io/maven-central/v/io.github.bonede/tree-sitter-julia)             |
-| `tree-sitter-ocaml`             | ![Maven Central](https://img.shields.io/maven-central/v/io.github.bonede/tree-sitter-ocaml)             |
 | `tree-sitter-php`               | ![Maven Central](https://img.shields.io/maven-central/v/io.github.bonede/tree-sitter-php)               |
 | `tree-sitter-python`            | ![Maven Central](https://img.shields.io/maven-central/v/io.github.bonede/tree-sitter-python)            |
 | `tree-sitter-regex`             | ![Maven Central](https://img.shields.io/maven-central/v/io.github.bonede/tree-sitter-regex)             |

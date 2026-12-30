@@ -8,53 +8,10 @@ on:
     paths-ignore:
     - "**/README.md"
 jobs:
-  native:
-    name: Build native on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        include:
-        - os: ubuntu-22.04
-          targets: x86_64-linux-gnu,aarch64-linux-gnu
-        - os: windows-2022
-          targets: x86_64-windows
-        - os: macos-15-intel
-          targets: x86_64-macos
-        - os: macos-14
-          targets: aarch64-macos
-    env:
-      ORG_GRADLE_PROJECT_ossrhUsername: na
-      ORG_GRADLE_PROJECT_ossrhPassword: na
-    steps:
-    - uses: actions/checkout@v4
-    - name: Set up JDK 11
-      uses: actions/setup-java@v4
-      with:
-        java-version: '11'
-        distribution: 'corretto'
-    - name: Setup Gradle
-      uses: gradle/actions/setup-gradle@v4.2.1
-    - name: Build native libraries with Gradle
-      run: >
-        ./gradlew
-        :tree-sitter:buildNative
-        :tree-sitter-css:buildNative
-        :tree-sitter-go:buildNative
-        :tree-sitter-html:buildNative
-        :tree-sitter-java:buildNative
-        :tree-sitter-javascript:buildNative
-        :tree-sitter-json:buildNative
-        :tree-sitter-python:buildNative
-        :tree-sitter-typescript:buildNative
-        -PtreeSitterTargets=${{ matrix.targets }}
-        --stacktrace
-
   android-native:
     name: Build Android native library
     runs-on: ubuntu-22.04
     env:
-      ORG_GRADLE_PROJECT_ossrhUsername: na
-      ORG_GRADLE_PROJECT_ossrhPassword: na
       ANDROID_NDK_VERSION: "27.1.12297006"
     steps:
     - uses: actions/checkout@v4

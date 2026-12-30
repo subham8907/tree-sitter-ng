@@ -45,3 +45,6 @@ bin/
 /secring.gpg
 /playground
 **/.claude
+
+# Built by buildNative.
+**/src/main/resources/lib/
