@@ -29,12 +29,6 @@ This is a Java binding for [Tree Sitter](https://github.com/tree-sitter/tree-sit
 
 # Build native libraries only
 ./gradlew buildNative
-
-# Release to Maven Central Staging
-./gradlew :tree-sitter-<packageA>:publish :tree-sitter-<package2>:publish
-# Publish
-./gradlew postPublish
-# Then publish manually in https://central.sonatype.com/publishing 
 ```
 
 ## Architecture
@@ -43,7 +37,6 @@ This is a Java binding for [Tree Sitter](https://github.com/tree-sitter/tree-sit
 - **`tree-sitter`** - Core library containing JNI bindings to the native Tree Sitter library
 - **`tree-sitter-{lang}`** - Individual language parser bindings (json, c, cpp, rust, javascript, typescript, etc.)
 - **`tree-sitter-tests`** - Shared test utilities (CorpusTest for tree-sitter corpus format)
-- **`tree-sitter-demo`** - Demo application
 
 ### Core Components
 
@@ -58,7 +51,7 @@ This is a Java binding for [Tree Sitter](https://github.com/tree-sitter/tree-sit
 
 **Language Bindings** (e.g., `tree-sitter-json/src/main/java/org/treesitter/TreeSitterJson.java`)
 - Each language has a single class extending `TSLanguage`
-- Contains embedded native library via static initializer
+- Loads its native library in a static initializer
 - Generated during build via `GenTask`
 
 **Memory Management**

@@ -127,19 +127,6 @@ class BuildNativeTask extends DefaultTask{
     }
 
 
-    Directory getJniMdInclude(String target){
-        Directory jniInclude = jniIncludeDir
-        if(target.contains("windows")){
-            return jniInclude.dir("win32")
-        }else if(target.contains("linux") || target.contains("android")){
-            return jniInclude.dir("linux")
-        }else if(target.contains("macos")){
-            return jniInclude.dir("darwin")
-        }else{
-            throw new GradleException("Does not support $target")
-        }
-    }
-
     RegularFile jniOutFile(String target, String name){
         String ext = libExt(target)
         return jniOutDir.file("$target-$name.$ext")
@@ -154,7 +141,7 @@ class BuildNativeTask extends DefaultTask{
     def buildNative() {
         jniOutDir.asFile.mkdirs()
         targets.each {target ->
-            def jniMdIncludeDir = getJniMdInclude(target)
+            def jniMdIncludeDir = jniIncludeDir.dir("linux")
             def jniOutFile = Utils.jniOutFile(project, target, libName)
 
             def cmd = []
@@ -182,7 +169,6 @@ class BuildNativeTask extends DefaultTask{
                 commandLine(cmd)
             }.result.get()
         }
-        this.removeWindowsDebugFiles()
     }
 
     List<Object> compilerArgsForTarget(String target) {
@@ -237,13 +223,5 @@ class BuildNativeTask extends DefaultTask{
         }
 
         throw new GradleException("Android NDK not found. Set ANDROID_NDK_HOME, ANDROID_NDK_ROOT, ANDROID_HOME, or ANDROID_SDK_ROOT, or run the downloadAndroidNdk task.")
-    }
-
-    void removeWindowsDebugFiles(){
-        def files = jniOutDir.asFileTree.matching {
-            include("**/*.pdb")
-            include("**/*.lib")
-        }
-        project.delete(files)
     }
 }
