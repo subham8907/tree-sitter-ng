@@ -121,11 +121,6 @@ class BuildNativeTask extends DefaultTask{
         }
     }
 
-    @Internal
-    Directory getJniIncludeDir(){
-        return project.rootProject.layout.projectDirectory.dir("include/jni")
-    }
-
 
     RegularFile jniOutFile(String target, String name){
         String ext = libExt(target)
@@ -141,7 +136,6 @@ class BuildNativeTask extends DefaultTask{
     def buildNative() {
         jniOutDir.asFile.mkdirs()
         targets.each {target ->
-            def jniMdIncludeDir = jniIncludeDir.dir("linux")
             def jniOutFile = Utils.jniOutFile(project, target, libName)
 
             def cmd = []
@@ -153,8 +147,6 @@ class BuildNativeTask extends DefaultTask{
                     "-shared",
                     "-I", srcDir,
                     "-I", srcDir.dir("lib/include"),
-                    "-I", jniIncludeDir,
-                    "-I", jniMdIncludeDir,
                     "-o", jniOutFile
             ])
             additionalIncludeDirs.forEach { f ->

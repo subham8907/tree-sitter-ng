@@ -255,7 +255,7 @@ JNIEXPORT void JNICALL Java_org_treesitter_TSParser_ts_1parser_1reset
 
 void ts_log(void *payload, TSLogType logType, const char *str){
     JNIEnv *env;
-    int ret = (*java_vm)->GetEnv(java_vm, (void **)&env, JNI_VERSION_10);
+    int ret = (*java_vm)->GetEnv(java_vm, (void **)&env, JNI_VERSION_1_6);
     if (ret == JNI_EDETACHED) {
         ret = (*java_vm)->AttachCurrentThread(java_vm, (void **) &env, NULL);
         if (ret != 0) {
