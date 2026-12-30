@@ -9,7 +9,7 @@ on:
     - "**/README.md"
 jobs:
   android-native:
-    name: Build Android native library
+    name: Build Android native libraries
     runs-on: ubuntu-22.04
     env:
       ANDROID_NDK_VERSION: "27.1.12297006"
@@ -22,10 +22,10 @@ jobs:
         distribution: 'corretto'
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v4.2.1
-    - name: Set up Android SDK
-      uses: android-actions/setup-android@v3
+    # GitHub's runners come with the Android SDK.
     - name: Install Android NDK
       run: |
         "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "ndk;${ANDROID_NDK_VERSION}"
-    - name: Build Android native library
-      run: ./gradlew :tree-sitter:buildNative -PtreeSitterTargets=aarch64-linux-android --stacktrace
+        echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/${ANDROID_NDK_VERSION}" >> "$GITHUB_ENV"
+    - name: Build Android native libraries
+      run: ./gradlew buildNative --stacktrace

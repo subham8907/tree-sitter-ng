@@ -12,7 +12,6 @@ import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.OutputFiles
 import org.gradle.api.tasks.TaskAction
 import org.treesitter.build.Utils
-import java.util.Locale
 
 class BuildNativeTask extends DefaultTask{
 
@@ -27,6 +26,10 @@ class BuildNativeTask extends DefaultTask{
             throw new GradleException("Does not support $target")
         }
     }
+
+    /** Fully optimizing a parser, a function with thousands of branches, can take minutes. */
+    @Input
+    String optimization = "-O1"
 
     @InputFiles
     FileCollection additionalCFiles = project.files()
@@ -121,11 +124,6 @@ class BuildNativeTask extends DefaultTask{
         }
     }
 
-    @Internal
-    Directory getJniIncludeDir(){
-        return project.rootProject.layout.projectDirectory.dir("include/jni")
-    }
-
 
     RegularFile jniOutFile(String target, String name){
         String ext = libExt(target)
@@ -141,20 +139,16 @@ class BuildNativeTask extends DefaultTask{
     def buildNative() {
         jniOutDir.asFile.mkdirs()
         targets.each {target ->
-            def jniMdIncludeDir = jniIncludeDir.dir("linux")
             def jniOutFile = Utils.jniOutFile(project, target, libName)
 
             def cmd = []
-            cmd.addAll(this.compilerArgsForTarget(target))
+            cmd.add(Utils.androidCompiler(project, target))
+            cmd.addAll(Utils.ANDROID_FLAGS)
+            cmd.add(optimization)
             cmd.addAll([
-                    "-g0",
                     "-fno-sanitize=undefined",
-                    "-fPIC",
-                    "-shared",
                     "-I", srcDir,
                     "-I", srcDir.dir("lib/include"),
-                    "-I", jniIncludeDir,
-                    "-I", jniMdIncludeDir,
                     "-o", jniOutFile
             ])
             additionalIncludeDirs.forEach { f ->
@@ -169,59 +163,5 @@ class BuildNativeTask extends DefaultTask{
                 commandLine(cmd)
             }.result.get()
         }
-    }
-
-    List<Object> compilerArgsForTarget(String target) {
-        if (!target.contains("android")) {
-            throw new GradleException("Only Android targets are supported: $target")
-        }
-
-        def ndkDir = findAndroidNdkDir()
-        def osName = System.getProperty("os.name").toLowerCase(Locale.ROOT)
-        def hostTag = osName.contains("win")
-                ? "windows-x86_64"
-                : osName.contains("mac")
-                    ? "darwin-x86_64"
-                    : "linux-x86_64"
-        def apiLevel = project.findProperty("androidApiLevel") ?: "21"
-        def compilerName = "aarch64-linux-android${apiLevel}-clang${osName.contains("win") ? ".cmd" : ""}"
-        def compiler = new File(
-                ndkDir,
-                "toolchains/llvm/prebuilt/${hostTag}/bin/${compilerName}"
-        )
-        if (!compiler.exists()) {
-            throw new GradleException("Android compiler not found: ${compiler}. Set ANDROID_NDK_HOME or ANDROID_NDK_ROOT.")
-        }
-        return [compiler]
-    }
-
-    File findAndroidNdkDir() {
-        def envNdk = System.getenv("ANDROID_NDK_HOME") ?: System.getenv("ANDROID_NDK_ROOT")
-        if (envNdk) {
-            return new File(envNdk)
-        }
-
-        def sdkDir = System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT")
-        if (!sdkDir) {
-            def defaultSdk = new File(System.getProperty("user.home"), "Library/Android/sdk")
-            if (defaultSdk.exists()) {
-                sdkDir = defaultSdk.absolutePath
-            }
-        }
-        if (sdkDir) {
-            def ndkRoot = new File(sdkDir, "ndk")
-            def ndks = ndkRoot.listFiles()?.findAll { it.isDirectory() }?.sort { a, b -> b.name <=> a.name }
-            if (ndks) {
-                return ndks.first()
-            }
-        }
-
-        def downloadAndroidNdkTask = project.rootProject.tasks.named("downloadAndroidNdk").get()
-        def downloadedNdk = downloadAndroidNdkTask.androidNdkHome.asFile
-        if (downloadedNdk.exists()) {
-            return downloadedNdk
-        }
-
-        throw new GradleException("Android NDK not found. Set ANDROID_NDK_HOME, ANDROID_NDK_ROOT, ANDROID_HOME, or ANDROID_SDK_ROOT, or run the downloadAndroidNdk task.")
     }
 }

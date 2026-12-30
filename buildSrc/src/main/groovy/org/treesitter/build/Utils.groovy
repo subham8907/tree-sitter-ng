@@ -22,83 +22,6 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 
 abstract class Utils {
-    /**
-     * JNI header files directory for project. Default to $rootDir/jni-include/include/jni
-     * @param project
-     * @return
-     */
-    static Directory jniIncludeDir(Project project){
-        return project.rootProject.layout.projectDirectory.dir("include/jni")
-    }
-
-    /**
-     * JNI source files directory for project. Default to src/main/c
-     * @param project
-     * @return
-     */
-    static Directory jniSrcDir(Project project){
-        return project.layout.projectDirectory.dir("src/main/c")
-    }
-
-    static RegularFile jniCFile(Project project, String fileName){
-        return jniSrcDir(project).file(fileName)
-    }
-
-    /**
-     * Download directory for project. Default to $buildDir/$libName
-     *
-     * @param project
-     * @param libName
-     * @return
-     */
-    static Directory libDownloadDir(Project project, String libName){
-        return project.layout.buildDirectory.dir(libName).get()
-    }
-
-    /**
-     * Lib zip file for project. Default to $buildDir/$libName-v$version.zip
-     * @param project
-     * @param libName
-     * @param version
-     * @return
-     */
-    static RegularFile libZipFile(Project project, String libName, String version){
-        return libDownloadDir(project, libName).file("$libName-v${version}.zip")
-    }
-
-    /**
-     * Lib source directory for project. Default to $buildDir/$libName-$version/src
-     * @param project
-     * @param libName
-     * @param version
-     * @return
-     */
-    static Directory libSrcDir(Project project, String libName, String version, String dir = "src"){
-        return libDownloadDir(project, libName).dir("$libName-$version/$dir")
-    }
-
-    static RegularFile libParserCFile(Project project, String libName, String version){
-        return libSrcDir(project, libName, version).file("parser.c")
-    }
-
-    static RegularFile libScannerCFile(Project project, String libName, String version){
-        return  libSrcDir(project, libName, version).file("scanner.c")
-    }
-
-
-    static Directory jniMdInclude(Project project, String target){
-        Directory jniInclude = jniIncludeDir(project)
-        if(target.contains("windows")){
-            return jniInclude.dir("win32")
-        }else if(target.contains("linux") || target.contains("android")){
-            return jniInclude.dir("linux")
-        }else if(target.contains("macos")){
-            return jniInclude.dir("darwin")
-        }else{
-            throw new GradleException("Does not support $target")
-        }
-    }
-
     static String libExt(String target){
         if(target.contains("windows")){
             return "dll"
@@ -120,31 +43,6 @@ abstract class Utils {
         return jniOutDir(project).file("$target-$name.$ext")
     }
 
-    static String[] treeSitterTargets(Project project){
-        def props = (String) project.rootProject.properties.get("treeSitterTargets")
-        if(props == null){
-            throw new GradleException("Can't find `treeSitterTargets` in gradle.properties")
-        }
-        return props.split(",")
-    }
-
-    static void removeWindowsDebugFiles(Project project){
-        def files = project.fileTree(jniOutDir(project)) {
-            include("**/*.pdb")
-            include("**/*.lib")
-        }
-        project.delete(files)
-    }
-
-    static List<String> libFiles(){
-        return [
-                "parser.c",
-                "scanner.c",
-                "parser.cc",
-                "scanner.cc",
-        ]
-    }
-
     static void downloadFile(URL url, File dest, String accept = "application/zip"){
         url.openConnection().with { conn ->
             conn.setRequestProperty("User-Agent", "Mozilla/5.0")
@@ -155,17 +53,6 @@ abstract class Utils {
                 conn.inputStream.withCloseable { input ->
                     output << input
                 }
-            }
-        }
-    }
-
-    static String fetchUrl(URL url){
-        return url.openConnection().with { conn ->
-            conn.setRequestProperty("User-Agent", "Mozilla/5.0")
-            conn.setConnectTimeout(30000)
-            conn.setReadTimeout(30000)
-            conn.inputStream.withCloseable { input ->
-                return input.text
             }
         }
     }
@@ -229,5 +116,35 @@ abstract class Utils {
         } else {
             throw new GradleException("Unsupported archive format: ${archive.name}")
         }
+    }
+
+    /** Newer phones only load libraries that are aligned to pages of 16 KB. */
+    static final List<String> ANDROID_FLAGS = ["-g0", "-w", "-fPIC", "-shared", "-Wl,-s", "-Wl,-z,max-page-size=16384"]
+
+    static File androidCompiler(Project project, String target = "aarch64-linux-android") {
+        if (!target.contains("android")) {
+            throw new GradleException("Only Android targets are supported: $target")
+        }
+        def osName = System.getProperty("os.name").toLowerCase(Locale.ROOT)
+        def windows = osName.contains("win")
+        def hostTag = windows ? "windows-x86_64" : osName.contains("mac") ? "darwin-x86_64" : "linux-x86_64"
+        def apiLevel = project.findProperty("androidApiLevel") ?: "21"
+        def compiler = new File(
+                androidNdkDir(project),
+                "toolchains/llvm/prebuilt/${hostTag}/bin/aarch64-linux-android${apiLevel}-clang${windows ? ".cmd" : ""}"
+        )
+        if (!compiler.exists()) {
+            throw new GradleException("Android compiler not found: ${compiler}. Set ANDROID_NDK_HOME or ANDROID_NDK_ROOT.")
+        }
+        return compiler
+    }
+
+    private static File androidNdkDir(Project project) {
+        def task = project.rootProject.tasks.named("downloadAndroidNdk").get()
+        def ndk = task.findInstalledAndroidNdkDir() ?: task.androidNdkHome.asFile
+        if (!ndk.exists()) {
+            throw new GradleException("Android NDK not found. Set ANDROID_NDK_HOME, ANDROID_NDK_ROOT, ANDROID_HOME, or ANDROID_SDK_ROOT, or run the downloadAndroidNdk task.")
+        }
+        return ndk
     }
 }

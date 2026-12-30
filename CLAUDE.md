@@ -9,26 +9,11 @@ This is a Java binding for [Tree Sitter](https://github.com/tree-sitter/tree-sit
 ## Commands
 
 ```bash
-# Build all subprojects
-./gradlew build
-
-# Run all tests
-./gradlew test
-
-# Run a specific test class
-./gradlew test --tests "org.treesitter.TSParserTest"
-
-# Run a specific test method
-./gradlew test --tests "org.treesitter.TSParserTest.testParseString"
-
-# Run tests for a specific language parser (e.g., tree-sitter-json)
-./gradlew :tree-sitter-json:test
-
-# Clean and rebuild
-./gradlew clean build
-
-# Build native libraries only
+# Build the native libraries
 ./gradlew buildNative
+
+# Build one of them
+./gradlew :tree-sitter-json:buildNative
 ```
 
 ## Architecture
@@ -36,7 +21,7 @@ This is a Java binding for [Tree Sitter](https://github.com/tree-sitter/tree-sit
 ### Multi-Project Structure
 - **`tree-sitter`** - Core library containing JNI bindings to the native Tree Sitter library
 - **`tree-sitter-{lang}`** - Individual language parser bindings (json, c, cpp, rust, javascript, typescript, etc.)
-- **`tree-sitter-tests`** - Shared test utilities (CorpusTest for tree-sitter corpus format)
+- **`tree-sitter-languages`** - 120 more languages, listed in `grammars.tsv` and built by `BuildGrammarsTask`
 
 ### Core Components
 
@@ -52,7 +37,6 @@ This is a Java binding for [Tree Sitter](https://github.com/tree-sitter/tree-sit
 **Language Bindings** (e.g., `tree-sitter-json/src/main/java/org/treesitter/TreeSitterJson.java`)
 - Each language has a single class extending `TSLanguage`
 - Loads its native library in a static initializer
-- Generated during build via `GenTask`
 
 **Memory Management**
 - Uses `CleanerRunner` for phantom-reachable cleanup of native resources
@@ -67,6 +51,5 @@ This is a Java binding for [Tree Sitter](https://github.com/tree-sitter/tree-sit
 - aarch64-linux-android
 
 ### Language parser versioning
-- Only contains official tree sitter parser.
 - Version is specified in sub-projects' gradle.properties file.
 - New version can be obtained from Github's release page, e.g. https://github.com/tree-sitter/tree-sitter-python/releases
