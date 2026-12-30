@@ -11,7 +11,7 @@ The libraries go to `src/main/resources/lib` of each module, and those of `tree-
 `build/native`. They are not checked in.
 
 # Many languages in one module
-`tree-sitter-languages` builds the 120 grammars that its `grammars.tsv` lists, a library for each. It downloads
+`tree-sitter-languages` builds the 119 grammars that its `grammars.tsv` lists, a library for each. It downloads
 their sources and checks them against the checksums in the list. To add a language, add a line there.
 
 ```java
